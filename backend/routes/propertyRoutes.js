@@ -2,19 +2,21 @@ const express = require("express");
 const router = express.Router();
 const Property = require("../models/Property");
 
-
 // ========================
-// CREATE PROPERTY
+// CREATE PROPERTY (POST)
 // ========================
 router.post("/", async (req, res) => {
   try {
+    console.log("BODY RECEIVED:", req.body); // 🔥 DEBUG LINE
+
     const property = await Property.create(req.body);
+
     res.status(201).json(property);
   } catch (err) {
+    console.log("ERROR:", err);
     res.status(500).json({ error: err.message });
   }
 });
-
 
 // ========================
 // GET ALL PROPERTIES
@@ -28,9 +30,8 @@ router.get("/", async (req, res) => {
   }
 });
 
-
 // ========================
-// GET PROPERTY BY ID
+// GET SINGLE PROPERTY
 // ========================
 router.get("/:id", async (req, res) => {
   try {
@@ -45,7 +46,6 @@ router.get("/:id", async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
-
 
 // ========================
 // UPDATE PROPERTY
@@ -68,7 +68,6 @@ router.put("/:id", async (req, res) => {
   }
 });
 
-
 // ========================
 // DELETE PROPERTY
 // ========================
@@ -85,6 +84,5 @@ router.delete("/:id", async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
-
 
 module.exports = router;

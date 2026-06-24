@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 
 export default function PropertyList() {
   const [properties, setProperties] = useState([]);
+  const [search, setSearch] = useState("");
+  const [typeFilter, setTypeFilter] = useState("");
 
   useEffect(() => {
     fetchProperties();
@@ -21,62 +23,109 @@ export default function PropertyList() {
   const handleDelete = async (id) => {
     try {
       await API.delete(`/properties/${id}`);
-      fetchProperties(); // refresh list
+      fetchProperties();
     } catch (err) {
       console.log(err);
     }
   };
 
+  const filteredProperties = properties.filter((p) => {
+    const matchesLocation = p.location
+      ?.toLowerCase()
+      .includes(search.toLowerCase());
+
+    const matchesType =
+      typeFilter === "" || p.type?.toLowerCase() === typeFilter.toLowerCase();
+
+    return matchesLocation && matchesType;
+  });
+
   return (
     <div>
-      <h2>All Properties</h2>
+      <div className="hero">
+        <h1>Find Your Dream Property</h1>
+        <p>Browse and manage real estate listings easily.</p>
+      </div>
 
-      {properties.length === 0 ? (
-        <p>No Properties Found</p>
-      ) : (
-        properties.map((p) => (
-          <div
-            key={p._id}
-            style={{
-              border: "1px solid gray",
-              padding: "10px",
-              marginBottom: "10px",
-            }}
-          >
-            <h3>{p.title}</h3>
-            <p>📍 {p.location}</p>
-            <p>₹ {p.price}</p>
-            <p>Type: {p.propertyType}</p>
+      <h2>Available Properties</h2>
 
-            <div style={{ marginTop: "10px" }}>
-              <Link to={`/property/${p._id}`}>
-                <button style={{ marginRight: "10px" }}>
-                  View
+      {/* SEARCH + FILTER */}
+      <div
+        style={{
+          display: "flex",
+          gap: "10px",
+          marginBottom: "20px",
+          flexWrap: "wrap",
+        }}
+      >
+        <input
+          type="text"
+          placeholder="Search by Location..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          style={{
+            padding: "10px",
+            flex: "1",
+            minWidth: "200px",
+          }}
+        />
+
+        <select
+          value={typeFilter}
+          onChange={(e) => setTypeFilter(e.target.value)}
+          style={{
+            padding: "10px",
+            minWidth: "200px",
+          }}
+        >
+          <option value="">All Types</option>
+          <option value="Apartment">Apartment</option>
+          <option value="Villa">Villa</option>
+          <option value="Plot">Plot</option>
+          <option value="Commercial">Commercial</option>
+        </select>
+      </div>
+
+      <div className="property-grid">
+        {filteredProperties.length === 0 ? (
+          <p>No Properties Found</p>
+        ) : (
+          filteredProperties.map((p) => (
+            <div className="property-card" key={p._id}>
+              <h3>{p.title}</h3>
+
+              <p>
+                <strong>Location:</strong> {p.location}
+              </p>
+
+              <p>
+                <strong>Price:</strong> ₹ {p.price}
+              </p>
+
+              <p>
+                <strong>Type:</strong> {p.type}
+              </p>
+
+              <div className="btn-group">
+                <Link to={`/property/${p._id}`}>
+                  <button>View</button>
+                </Link>
+
+                <Link to={`/edit/${p._id}`}>
+                  <button>Edit</button>
+                </Link>
+
+                <button
+                  className="delete-btn"
+                  onClick={() => handleDelete(p._id)}
+                >
+                  Delete
                 </button>
-              </Link>
-
-              <Link to={`/edit/${p._id}`}>
-                <button style={{ marginRight: "10px" }}>
-                  Edit
-                </button>
-              </Link>
-
-              <button
-                onClick={() => handleDelete(p._id)}
-                style={{
-                  background: "red",
-                  color: "white",
-                  border: "none",
-                  padding: "5px 10px",
-                  cursor: "pointer",
-                }}
-              >
-                Delete
-              </button>
+              </div>
             </div>
-          </div>
-        ))
-      )}
+          ))
+        )}
+      </div>
     </div>
   );
 }

@@ -24,8 +24,29 @@ export default function AddProperty() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (!form.title.trim()) {
+      return alert("Title is required");
+    }
+
+    if (!form.type.trim()) {
+      return alert("Property Type is required");
+    }
+
+    if (!form.location.trim()) {
+      return alert("Location is required");
+    }
+
+    if (!form.price || Number(form.price) <= 0) {
+      return alert("Price must be greater than 0");
+    }
+
+    if (!form.area || Number(form.area) <= 0) {
+      return alert("Area must be greater than 0");
+    }
+
     try {
       await API.post("/properties", form);
+
       alert("Property Added Successfully");
 
       setForm({
@@ -39,10 +60,16 @@ export default function AddProperty() {
         description: "",
         imageUrl: "",
       });
-    } catch (err) {
-  console.log("FULL ERROR:", err);
-  console.log("RESPONSE:", err.response?.data);
-  alert(JSON.stringify(err.response?.data));
+    }
+    catch (err) {
+  console.log("ERROR:", err);
+  console.log("RESPONSE DATA:", err.response?.data);
+
+  alert(
+    JSON.stringify(err.response?.data) ||
+    err.message ||
+    "Unknown error"
+  );
 }
   };
 
@@ -52,28 +79,82 @@ export default function AddProperty() {
 
       <form
         onSubmit={handleSubmit}
-        style={{display: "grid",
-          gap: "10px",
-          maxWidth: "400px",
+        style={{
+          maxWidth: "600px",
+          margin: "auto",
+          display: "grid",
+          gap: "12px",
         }}
       >
-        <input name="title" placeholder="Title" value={form.title} onChange={handleChange} />
+        <input
+          name="title"
+          placeholder="Property Title"
+          value={form.title}
+          onChange={handleChange}
+        />
 
-        <input name="type" placeholder="Type" value={form.type} onChange={handleChange} />
+        <input
+          name="type"
+          placeholder="Property Type"
+          value={form.type}
+          onChange={handleChange}
+        />
 
-        <input name="price" placeholder="Price" value={form.price} onChange={handleChange} />
+        <input
+          type="number"
+          name="price"
+          placeholder="Price"
+          value={form.price}
+          onChange={handleChange}
+        />
 
-        <input name="location" placeholder="Location" value={form.location} onChange={handleChange} />
+        <input
+          name="location"
+          placeholder="Location"
+          value={form.location}
+          onChange={handleChange}
+        />
 
-        <input name="area" placeholder="Area" value={form.area} onChange={handleChange} />
+        <input
+          type="number"
+          name="area"
+          placeholder="Area (sq ft)"
+          value={form.area}
+          onChange={handleChange}
+        />
 
-        <input name="bedrooms" placeholder="Bedrooms" value={form.bedrooms} onChange={handleChange} />
+        <input
+          type="number"
+          name="bedrooms"
+          placeholder="Bedrooms"
+          value={form.bedrooms}
+          onChange={handleChange}
+        />
 
-        <input name="bathrooms" placeholder="Bathrooms" value={form.bathrooms} onChange={handleChange} />
+        <input
+          type="number"
+          name="bathrooms"
+          placeholder="Bathrooms"
+          value={form.bathrooms}
+          onChange={handleChange}
+        />
 
-        <input name="description" placeholder="Description" value={form.description} onChange={handleChange} />
+        <textarea
+          name="description"
+          placeholder="Description"
+          value={form.description}
+          onChange={handleChange}
+          rows="4"
+        />
 
-        <input name="imageUrl" placeholder="Image URL" value={form.imageUrl} onChange={handleChange} /><button type="submit">Add Property</button>
+        <input
+          name="imageUrl"
+          placeholder="Image URL"
+          value={form.imageUrl}
+          onChange={handleChange}
+        />
+
+        <button type="submit">Add Property</button>
       </form>
     </div>
   );
